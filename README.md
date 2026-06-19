@@ -75,6 +75,9 @@ python -m pytest tests -v
 # 预测（默认 market-elo：odds 概率 + Elo 比分 Top 3）
 python -m wcpm data/sample/sample_matches.csv -o predictions.csv
 
+# 预测 + 人类可读报告
+python -m wcpm data/live/worldcup_2026_matches.csv -o outputs/predictions_2026.csv --report outputs/report_2026.md
+
 # 预测（其他模型）
 python -m wcpm data/sample/sample_matches.csv -o predictions.csv --model odds         # 仅有概率
 python -m wcpm data/sample/sample_matches.csv -o predictions.csv --model elo-poisson  # 纯 Elo
@@ -111,14 +114,19 @@ worldcup-prediction-model/
 │       ├── wcpm-v1-spec.md
 │       └── dataset-spec-v1.md
 ├── data/
+│   ├── live/
+│   │   ├── README.md                     # 赛前更新流程
+│   │   └── worldcup_2026_matches.csv     # 2026 待预测比赛
 │   ├── sample/
-│   │   ├── sample_matches.csv         # 5 场示例（无标签）
-│   │   └── sample_labeled.csv         # 10 场 2022 真实赛果（有标签）
+│   │   ├── sample_matches.csv
+│   │   ├── sample_labeled.csv
+│   │   └── worldcup_2022_group.csv       # 48 场评估基线
 │   ├── raw/
 │   └── processed/
 ├── src/wcpm/
 │   ├── __init__.py
 │   ├── __main__.py                     # CLI 入口
+│   ├── report.py                       # Markdown 预测报告生成
 │   ├── data/
 │   │   ├── schema.py                   # MatchRecord + 字段校验
 │   │   └── io.py                       # CSV 读写
@@ -145,6 +153,8 @@ worldcup-prediction-model/
 │   ├── test_cli.py
 │   ├── test_data_leakage.py
 │   └── test_metrics.py
+├── outputs/
+│   └── README.md                       # 输出目录说明
 └── .gitignore
 ```
 

@@ -40,7 +40,12 @@ def main() -> None:
     parser.add_argument(
         "-o", "--output",
         default="predictions.csv",
-        help="Path to output CSV (default: predictions.csv; ignored with --evaluate)",
+        help="Path to output CSV (default: predictions.csv)",
+    )
+    parser.add_argument(
+        "-r", "--report",
+        default=None,
+        help="Also write a human-readable Markdown report to this path",
     )
     parser.add_argument(
         "-m", "--model",
@@ -100,6 +105,13 @@ def _cmd_predict(records, args) -> None:
     capability = "with score predictions" if has_scores else "probabilities only"
     print(f"Wrote {len(predictions)} predictions to {args.output} "
           f"({args.model}, {capability})")
+
+    if args.report:
+        from wcpm.report import generate_report
+        md = generate_report(predictions, model_name=args.model)
+        with open(args.report, "w", encoding="utf-8") as fh:
+            fh.write(md)
+        print(f"Wrote Markdown report to {args.report}")
 
 
 def _cmd_evaluate(records) -> None:

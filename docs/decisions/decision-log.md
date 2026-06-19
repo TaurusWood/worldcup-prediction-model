@@ -280,6 +280,20 @@ World Cup Match Prediction Model 项目决策日志。
 - **CLI**: `python -m wcpm input.csv` 默认使用 market-elo
 - **测试**: 154 tests pass
 
+### D021: 2026 Live Prediction Kit
+
+- **日期**: 2026-06-19
+- **决策**: 构建 2026 世界杯实时预测工具链，停止模型实验发散
+- **新增**:
+  - `data/live/worldcup_2026_matches.csv`: 待预测比赛模板
+  - `data/live/README.md`: 赛前更新流程文档
+  - `src/wcpm/report.py`: Markdown 人类可读报告生成器
+  - `outputs/README.md`: 输出目录使用说明
+  - CLI `--report` 标志: `python -m wcpm input.csv --report report.md`
+- **pyproject.toml**: 版本号升级到 2.0.0
+- **报告特性**: 胜平负概率表、Top 3 比分、冷门风险等级(🔴🟡🟢)、Elo 差、模型说明
+- **工作流**: 赛前更新 odds/Elo → 运行预测 → CSV + Markdown 双输出
+
 ---
 
 ## Rejected（已否决）
@@ -382,15 +396,15 @@ World Cup Match Prediction Model 项目决策日志。
 7. ✅ Upset Error Audit — 冷门漏判根因定位（已完成）
 8. ✅ Hybrid Calibration Sweep — alpha 0.0–1.0 实验完成
    → 结论: 1X2 概率直接用 odds，Elo 价值在比分生成
-9. ✅ Production v0 — MarketEloScoreModel 上线（154 tests pass）
-   → 实验阶段结束，进入生产预测
-10. 🔜 扩展到 2018 世界杯小组赛 48 场（联合 96 场交叉验证）
-11. 🔜 Dixon-Coles 低比分修正（提升比分命中率）
-12. 🔜 人类可读 prediction report 格式
+9. ✅ Production v0 — MarketEloScoreModel 上线
+10. ✅ 2026 Live Prediction Kit — CSV 模板 + Markdown 报告 + 工作流文档
+11. 🔜 填入 2026 真实赛程 + 更新 odds/Elo → 实时预测
+12. 🔜 扩展到 2018 世界杯小组赛 48 场（联合 96 场交叉验证）
+13. 🔜 赛后评估自动化（赛果回填 → --evaluate）
 7. 🔜 Dixon-Coles 低比分修正（降低平局概率偏差）
 8. 🔜 实现 WCPM-v1 MVP 版本（12 个核心变量）
 9. 🔜 执行消融实验和假设检验
 
 ---
 
-*最后更新: 2026-06-19 | 版本: 2.0*
+*最后更新: 2026-06-19 | 版本: 2.1*

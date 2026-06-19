@@ -1,0 +1,6 @@
+match_id,team_a,team_b,p_a_win,p_draw,p_b_win,upset_risk,top_score_1,top_score_2,top_score_3
+WC2018_G_D_ARGvISL,Argentina,Iceland,0.629213,0.235955,0.134831,0.370787,1-0,2-0,1-1
+WC2018_G_A_RUSvKSA,Russia,SaudiArabia,0.674056,0.203715,0.122229,0.325944,1-0,2-0,1-1
+WC2022_G_C_ARGvMEX,Argentina,Mexico,0.568720,0.260664,0.170616,0.000000,1-0,1-1,2-0
+WC2022_G_F_BELvCAN,Belgium,Canada,0.643458,0.213991,0.142551,0.356542,1-0,1-1,2-0
+WC2022_G_H_PORvGHA,Portugal,Ghana,0.657895,0.219298,0.122807,0.342105,1-0,2-0,1-1
