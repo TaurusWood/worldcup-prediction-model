@@ -150,9 +150,20 @@ World Cup Match Prediction Model 项目决策日志。
   - 目标不是比赔率更准，而是让项目首次具备"比分分布生成能力"
   - 保持足够窄的范围才能形成清晰的比较基线
   - EloPoisson 的平局概率天然偏高（独立 Poisson 特性），后续版本通过 Dixon-Coles 修正
-- **状态**: 已实现，87 tests pass
+- **状态**: 已实现，94 tests pass；CLI 已接入（--model elo-poisson 为默认）
+
+### D015: CLI 模型切换
+
+- **日期**: 2026-06-19
+- **决策**: CLI 支持 `--model odds|elo-poisson`，默认 `elo-poisson`
+- **原因**:
+  - EloPoisson 是当前能力最强的模型（比分 + 概率），应作为默认
+  - Baseline 0 (odds) 保留用于对比验证
+  - 端到端测试覆盖两个模型路径（test_cli.py, 7 tests）
 
 ---
+
+## Rejected（已否决）
 
 ### R001: 直接使用 GDP/政治稳定性作为预测变量
 
@@ -246,7 +257,7 @@ World Cup Match Prediction Model 项目决策日志。
 1. ✅ 编写 WCPM-v1 完整模型规范（已完成）
 2. ✅ 编写数据集字段规范（已完成）
 3. ✅ 构建 Baseline 0：赔率隐含概率模型（已完成，64 tests pass）
-4. ✅ 构建 Baseline 1：Elo + Poisson 比分分布模型（已完成，87 tests pass）
+4. ✅ 构建 Baseline 1：Elo + Poisson 比分分布模型（已完成，CLI 已接入，94 tests pass）
 5. 🔜 收集 2018/2022 世界杯小组赛真实数据
 6. 🔜 Baseline 0 vs Baseline 1 vs 真实赛果对比
 7. 🔜 Dixon-Coles 低比分修正（降低平局概率偏差）
@@ -255,4 +266,4 @@ World Cup Match Prediction Model 项目决策日志。
 
 ---
 
-*最后更新: 2026-06-19 | 版本: 1.2*
+*最后更新: 2026-06-19 | 版本: 1.3*
