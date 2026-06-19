@@ -8,6 +8,8 @@ from wcpm.data.schema import MatchRecord, compute_fields, INPUT_FIELDS, LABEL_FI
 
 
 SAMPLE_CSV = Path(__file__).parent.parent / "data" / "sample" / "sample_matches.csv"
+LABELED_CSV = Path(__file__).parent.parent / "data" / "sample" / "sample_labeled.csv"
+WC2022_CSV = Path(__file__).parent.parent / "data" / "sample" / "worldcup_2022_group.csv"
 
 
 @pytest.fixture
@@ -21,6 +23,13 @@ def sample_records() -> list[MatchRecord]:
     """Five pre-validated MatchRecord objects from sample CSV."""
     from wcpm.data.io import read_matches
     return read_matches(SAMPLE_CSV)
+
+
+@pytest.fixture
+def wc2022_records() -> list[MatchRecord]:
+    """All 48 2022 World Cup group-stage matches with labels."""
+    from wcpm.data.io import read_matches
+    return read_matches(WC2022_CSV)
 
 
 @pytest.fixture

@@ -173,6 +173,28 @@ World Cup Match Prediction Model 项目决策日志。
 - **示例数据**: `data/sample/sample_labeled.csv`（10 场 2022 世界杯真实赛果）
 - **测试**: 105 tests pass，含 9 个评估专项测试 + 2 个 CLI e2e
 
+### D017: 评估样本扩展到完整 2022 世界杯小组赛 48 场
+
+- **日期**: 2026-06-19
+- **决策**: 评估数据集从 10 场扩展到 48 场（2022 世界杯全部小组赛）
+- **数据**: `data/sample/worldcup_2022_group.csv`，含实际赛果 + 自动标注 upset_label
+- **标签分布**: expected=37, upset=4, near_upset=4, major_upset=3
+- **48 场评估基线**:
+
+  | 指标 | Baseline 0 (odds) | Baseline 1 (elo-poisson) |
+  |------|:---:|:---:|
+  | Brier | 0.5994 | 0.6023 |
+  | Accuracy | 54.17% | 54.17% |
+  | Upset Recall | **85.7%** | 28.6% |
+  | Upset Precision | 37.5% | 22.2% |
+
+- **解读**:
+  - 两个模型 Brier/Accuracy 几乎一致（elo-poisson 不比赔率差但也不更好）
+  - 博彩赔率在爆冷识别上远超 Elo（recall 85.7% vs 28.6%）
+  - Elo 的机械式预测对冷门不敏感，这是后续需要修正的方向
+  - 10 场样本下 brier 0.61 vs 0.60 的差距在 48 场上缩小到 0.599 vs 0.602
+- **测试**: 111 tests pass
+
 ---
 
 ## Rejected（已否决）
@@ -270,12 +292,16 @@ World Cup Match Prediction Model 项目决策日志。
 2. ✅ 编写数据集字段规范（已完成）
 3. ✅ 构建 Baseline 0：赔率隐含概率模型（已完成，64 tests pass）
 4. ✅ 构建 Baseline 1：Elo + Poisson 比分分布模型（已完成，CLI 已接入）
-5. ✅ 评估模块：Baseline 0 vs Baseline 1 对比（已完成，105 tests pass）
-6. 🔜 收集 2018/2022 世界杯小组赛真实数据（扩大到 96 场）
+5. ✅ 评估模块：Baseline 0 vs Baseline 1 对比（已完成）
+6. ✅ 2022 世界杯小组赛 48 场完整评估基线（已完成，111 tests pass）
+7. 🔜 扩展到 2018 世界杯小组赛 48 场（联合 96 场评估）
+8. 🔜 Dixon-Coles 低比分修正（降低平局概率偏差）
+9. 🔜 实现 WCPM-v1 MVP 版本（12 个核心变量）
+10. 🔜 执行消融实验和假设检验
 7. 🔜 Dixon-Coles 低比分修正（降低平局概率偏差）
 8. 🔜 实现 WCPM-v1 MVP 版本（12 个核心变量）
 9. 🔜 执行消融实验和假设检验
 
 ---
 
-*最后更新: 2026-06-19 | 版本: 1.4*
+*最后更新: 2026-06-19 | 版本: 1.5*

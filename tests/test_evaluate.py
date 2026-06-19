@@ -28,7 +28,7 @@ def test_evaluate_model_has_required_keys(labeled_records):
     model.predict(labeled_records)
     result = evaluate_model(labeled_records, model_name="odds")
     assert result["model"] == "odds"
-    assert result["n"] == 10
+    assert result["n"] == len(labeled_records)
     assert "brier" in result
     assert "accuracy" in result
     assert "upset_recall" in result
@@ -121,3 +121,49 @@ def test_format_comparison_mentions_threshold(labeled_records):
     comparison = compare_models(labeled_records, upset_threshold=0.3)
     text = format_comparison(comparison)
     assert "0.3" in text
+
+
+# ------------------------------------------------------------------
+# 48-match 2022 World Cup dataset
+# ------------------------------------------------------------------
+
+def test_evaluate_wc2022_has_48_matches(wc2022_records):
+    """The full dataset must have exactly 48 matches."""
+    assert len(wc2022_records) == 48
+
+
+def test_evaluate_wc2022_all_have_labels(wc2022_records):
+    """Every record must have actual_result and upset_label filled."""
+    for r in wc2022_records:
+        assert r.actual_result is not None, f"{r.match_id}: missing actual_result"
+        assert r.upset_label is not None, f"{r.match_id}: missing upset_label"
+
+
+def test_evaluate_wc2022_upset_labels_valid(wc2022_records):
+    """All upset labels must be from the allowed set."""
+    valid = {"major_upset", "upset", "near_upset", "expected"}
+    for r in wc2022_records:
+        assert r.upset_label in valid, f"{r.match_id}: invalid label {r.upset_label!r}"
+
+
+def test_evaluate_wc2022_some_upsets(wc2022_records):
+    """There must be at least 5 actual upsets in the dataset."""
+    upset_count = sum(1 for r in wc2022_records
+                      if r.upset_label in ("major_upset", "upset"))
+    assert upset_count >= 5, f"Only {upset_count} upsets — too few for meaningful evaluation"
+
+
+def test_evaluate_wc2022_compare_runs(wc2022_records):
+    """compare_models on 48 matches must produce valid metrics."""
+    comparison = compare_models(wc2022_records)
+    for name in ("odds", "elo-poisson"):
+        assert comparison[name]["n"] == 48
+        assert 0.0 <= comparison[name]["brier"] <= 2.0
+        assert 0.0 <= comparison[name]["accuracy"] <= 1.0
+
+
+def test_evaluate_wc2022_format_runs(wc2022_records):
+    """format_comparison on 48 matches must produce readable output."""
+    comparison = compare_models(wc2022_records)
+    text = format_comparison(comparison)
+    assert "48" in text  # n=48 should be visible

@@ -117,12 +117,13 @@ def test_cli_missing_input():
 # ------------------------------------------------------------------
 
 LABELED_CSV = SAMPLE_CSV.parent / "sample_labeled.csv"
+WC2022_CSV = SAMPLE_CSV.parent / "worldcup_2022_group.csv"
 
 
 def test_cli_evaluate_produces_comparison():
     """--evaluate must print a side-by-side metrics table."""
     result = subprocess.run(
-        [sys.executable, "-m", "wcpm", str(LABELED_CSV), "--evaluate"],
+        [sys.executable, "-m", "wcpm", str(WC2022_CSV), "--evaluate"],
         capture_output=True, text=True,
     )
     assert result.returncode == 0, f"CLI --evaluate failed: {result.stderr}"
