@@ -1,0 +1,122 @@
+# World Cup Match Prediction Model v1 (WCPM-v1)
+
+世界杯足球比赛预测模型。目标不是只猜比分，而是输出胜平负概率、最可能比分、爆冷概率及冷门风险解释。
+
+## 项目目标
+
+构建一个多层结构的世界杯比赛预测模型，核心输出：
+
+| 输出 | 说明 |
+|------|------|
+| **胜平负概率** | P(主胜)、P(平)、P(客胜) |
+| **最可能比分 Top 3** | 从期望进球分布派生 |
+| **爆冷概率** | 热门不胜、冷门风险等级 |
+| **大小球概率** | 总进球数分布 |
+| **双方进球概率** | BTTS 概率 |
+| **模型置信度** | 预测可信度评分 |
+
+## 模型特色
+
+区别于纯统计模型，WCPM-v1 的三大特色引擎：
+
+1. **Incentive Engine（小组激励引擎）**: 出线容错率、争第一动机、第三名晋级概率、默契平局风险
+2. **Upset Engine（爆冷风险引擎）**: 强弱差距 × 弱队战术路径 × 强队动机不足
+3. **Response Engine（反弹/崩盘引擎）**: 强队首战失利后的反弹或崩盘分流
+
+## 模型层次结构
+
+```
+WCPM-v1
+├── A. 基础实力层 Base Strength           (30%)
+├── B. 进攻防守层 Goal Ability            (18%)
+├── C. 阵容可用性层 Availability          (10%)
+├── D. 战术匹配层 Tactical Matchup        (12%)
+├── E. 赛程环境层 Schedule & Environment   (8%)
+├── F. 小组激励层 Incentive Engine        (12%)
+├── G. 爆冷风险层 Upset Engine             (8%)
+├── H. 裁判适配层 Referee Fit              (5%)
+├── I. 东道主/准主场层 Host Context        (4%)
+├── J. 外部扰动层 Disruption Risk          (3%)
+└── K. 比分生成层 Score Distribution
+```
+
+## 技术路线
+
+### 第一阶段：MVP 回测
+
+- 样本：2018 + 2022 世界杯小组赛（96 场）
+- 核心变量：12 个
+- Baseline：赔率模型、Elo+Poisson
+- 目标：验证 WCPM-v1 是否显著优于基线
+
+### 第二阶段：特征扩展
+
+- 样本扩展到 2010-2022
+- 加入裁判风格、球队战术、气候旅行等变量
+- 消融实验验证每个模块增益
+
+### 第三阶段：2026 适配
+
+- 适配 48 队新赛制
+- 小组第三晋级规则
+- 三东道主（美/加/墨）主场效应
+
+## 项目结构
+
+```
+worldcup-prediction-model/
+├── README.md                           # 项目总览
+├── docs/
+│   ├── decisions/
+│   │   └── decision-log.md             # 决策日志
+│   └── specs/
+│       ├── wcpm-v1-spec.md             # 模型完整规范
+│       └── dataset-spec-v1.md          # 数据集字段规范
+├── data/
+│   ├── README.md                       # 数据说明
+│   ├── raw/                            # 原始数据
+│   └── processed/                      # 处理后数据
+├── models/                             # 训练好的模型
+│   └── README.md
+├── notebooks/                          # Jupyter 分析 notebooks
+│   └── README.md
+├── src/                                # 源代码
+│   └── README.md
+├── tests/                              # 测试
+│   └── README.md
+└── .gitignore
+```
+
+## 核心评估指标
+
+| 指标 | 用途 |
+|------|------|
+| Brier Score | 概率校准度 |
+| Log Loss | 是否过度自信 |
+| 1X2 Accuracy | 胜平负命中率 |
+| Upset Recall | 爆冷识别能力 |
+| Upset Precision | 预测爆冷时是否真的爆冷 |
+| Top-3 Score Hit Rate | 前三比分覆盖真实比分比例 |
+| Ranked Probability Score | 胜平负排序质量 |
+
+## 数据源
+
+| 数据 | 来源 |
+|------|------|
+| 历史赛果 | Kaggle / football-data / FIFA / worldfootball.net |
+| FIFA 排名 | FIFA 官方 |
+| Elo 评分 | eloratings.net 或自建 |
+| 博彩赔率 | OddsPortal 等 |
+| 球队身价 | Transfermarkt |
+| 伤病停赛 | Transfermarkt / FotMob / SofaScore |
+| 裁判数据 | StatBunker / 世界杯数据 |
+| GDP / 治理指标 | World Bank / WGI |
+| 气候 | NOAA / Meteostat |
+| xG | StatsBomb / Opta / FBref |
+
+## 关键原则
+
+1. **无数据泄漏**: 每场比赛仅使用赛前已知数据
+2. **证据驱动**: 所有变量必须通过消融实验验证增量价值
+3. **KISS**: 先从 12 个核心变量开始，逐步扩展
+4. **可复现**: 固定随机种子，记录所有参数
