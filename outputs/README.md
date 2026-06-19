@@ -1,45 +1,57 @@
-# Outputs
+# 如何使用
 
-预测输出目录。**输出文件不提交到 Git**（见 .gitignore）。
+你需要提供比赛信息，我会自动给出预测报告。
 
-## 文件说明
+## 你需要提供的数据
 
-| 文件 | 格式 | 生成方式 |
-|------|------|----------|
-| `predictions_2026.csv` | CSV | `python -m wcpm data/live/...csv` |
-| `report_2026.md` | Markdown | `python -m wcpm ... --report outputs/report_2026.md` |
+找一家博彩网站（如 Bet365、OddsPortal），截图当天比赛的赔率页面。
 
-## 典型工作流
+每场比赛只需要三个数字：**胜赔率 / 平赔率 / 负赔率**
+
+发给我时，格式如下（一行一场）：
+
+```
+阿根廷 Argentina 1.18/7.00/15.00 沙特 SaudiArabia
+德国 Germany vs 日本 Japan 1.44 4.33 7.00
+```
+
+即：**队名 + 三个赔率数字 + 对方队名**
+
+- 队名用英文（方便系统匹配）
+- 赔率用 `/` 或空格分隔都可以
+- `vs` 写不写都行
+- Elo 评分不用提供，系统自动查
+
+## 示例
+
+比如你要预测今天的 3 场小组赛，发给我：
+
+```
+Argentina 1.18/7.00/15.00 SaudiArabia
+Germany vs Japan 1.44 4.33 7.00
+Spain 1.20/6.50/13.00 CostaRica
+```
+
+我会返回类似这样的预测：
+
+| 比赛 | 胜 | 平 | 负 | Top 3 比分 | 冷门风险 |
+|------|:--:|:--:|:--:|------------|:--------:|
+| Argentina vs SaudiArabia | 80.2% | 13.5% | 6.3% | 2-0, 1-0, 3-0 | 🟢 19.8% |
+| Germany vs Japan | 65.0% | 21.6% | 13.4% | 1-0, 1-1, 2-0 | 🔴 35.0% |
+| Spain vs CostaRica | 78.3% | 14.5% | 7.2% | 1-0, 2-0, 1-1 | 🟡 21.7% |
+
+## 风险说明
+
+- 冷门风险 🔴 HIGH (>30%) / 🟡 MEDIUM (20-30%) / 🟢 LOW (<20%)
+- ⚪ 表示比赛双方实力接近，没有明确热门
+- 此工具仅供娱乐参考，不构成投注建议
+
+## 技术细节（可跳过）
+
+如果你会用命令行，可以直接运行：
 
 ```bash
-# 每轮比赛前更新 data/live/worldcup_2026_matches.csv 中的 odds 和 elo
-
-# 生成预测
-python -m wcpm data/live/worldcup_2026_matches.csv \
-  -o outputs/predictions_2026.csv \
-  --report outputs/report_2026.md
-
-# 查看报告
-cat outputs/report_2026.md
+# 把比赛信息写到 data/live/今天.txt
+# 然后：
+python -m wcpm data/live/今天.txt --text --report outputs/今天.md
 ```
-
-## CSV 输出列
-
-```
-match_id, team_a, team_b, p_a_win, p_draw, p_b_win, upset_risk,
-top_score_1, top_score_2, top_score_3
-```
-
-## 赛后评估
-
-赛后填充 `actual_goals_a/b` 和 `actual_result` 列后：
-
-```bash
-python -m wcpm outputs/predictions_2026_with_results.csv --evaluate
-```
-
-## 注意事项
-
-- `outputs/` 中的文件不提交到版本控制
-- 如需归档，复制到 `data/archive/`
-- Markdown 报告适合直接贴到笔记或分享

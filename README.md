@@ -72,6 +72,9 @@ pip install -e ".[test]"
 # 运行测试
 python -m pytest tests -v
 
+# 最简用法：文本格式（OCR 友好，Elo 自动匹配）
+python -m wcpm data/sample/sample_matches.txt --text --report report.md
+
 # 预测（默认 market-elo：odds 概率 + Elo 比分 Top 3）
 python -m wcpm data/sample/sample_matches.csv -o predictions.csv
 

@@ -294,6 +294,15 @@ World Cup Match Prediction Model 项目决策日志。
 - **报告特性**: 胜平负概率表、Top 3 比分、冷门风险等级(🔴🟡🟢)、Elo 差、模型说明
 - **工作流**: 赛前更新 odds/Elo → 运行预测 → CSV + Markdown 双输出
 
+### D022: 简易文本输入 — OCR 友好，Elo 自动匹配
+
+- **日期**: 2026-06-19
+- **决策**: 支持纯文本输入格式，降低非技术用户使用门槛
+- **格式**: `TeamA 1.18/7.00/15.00 TeamB` 或 `TeamA vs TeamB 1.44 4.33 7.00`
+- **自动匹配**: Elo 从 `data/elo/elo_2026.csv` 查表（48 队预置）
+- **CLI**: `python -m wcpm matches.txt --text --report report.md`
+- **outputs/README.md**: 重写为面向非技术用户的使用说明
+
 ---
 
 ## Rejected（已否决）
@@ -398,7 +407,8 @@ World Cup Match Prediction Model 项目决策日志。
    → 结论: 1X2 概率直接用 odds，Elo 价值在比分生成
 9. ✅ Production v0 — MarketEloScoreModel 上线
 10. ✅ 2026 Live Prediction Kit — CSV 模板 + Markdown 报告 + 工作流文档
-11. 🔜 填入 2026 真实赛程 + 更新 odds/Elo → 实时预测
+11. ✅ 简易文本输入 — OCR 友好，Elo 自动匹配，非技术用户可用
+12. 🔜 填入 2026 真实赛程 + 更新 odds/Elo → 实时预测
 12. 🔜 扩展到 2018 世界杯小组赛 48 场（联合 96 场交叉验证）
 13. 🔜 赛后评估自动化（赛果回填 → --evaluate）
 7. 🔜 Dixon-Coles 低比分修正（降低平局概率偏差）
@@ -407,4 +417,4 @@ World Cup Match Prediction Model 项目决策日志。
 
 ---
 
-*最后更新: 2026-06-19 | 版本: 2.1*
+*最后更新: 2026-06-19 | 版本: 2.2*

@@ -10,6 +10,9 @@ Usage::
     # Evaluate (requires actual_goals_a/b and actual_result in CSV)
     python -m wcpm input.csv --evaluate
 
+    # Simple text input (no CSV needed — OCR-friendly)
+    python -m wcpm matches.txt --text
+
     # Audit (per-match upset error diagnosis + summary)
     python -m wcpm input.csv --audit -o audit.csv
 
@@ -73,16 +76,25 @@ def main() -> None:
         help="Run alpha sweep (0.0–1.0): blend odds/elo at each alpha and report metrics. "
              "Finds the optimal market-anchored hybrid. Input CSV MUST contain label fields.",
     )
+    parser.add_argument(
+        "--text",
+        action="store_true",
+        help="Parse input as plain text (not CSV). Format per line: "
+             "TeamA odds_a/odds_d/odds_b TeamB. Elo auto-matched from lookup table.",
+    )
     args = parser.parse_args()
 
     # Lazy imports — keep CLI startup fast.
-    from wcpm.data.io import read_matches
 
-    try:
-        records = read_matches(args.input_csv)
-    except (FileNotFoundError, ValueError) as exc:
-        print(f"Error reading input: {exc}", file=sys.stderr)
-        sys.exit(1)
+    if args.text:
+        records = _read_text_input(args.input_csv)
+    else:
+        from wcpm.data.io import read_matches
+        try:
+            records = read_matches(args.input_csv)
+        except (FileNotFoundError, ValueError) as exc:
+            print(f"Error reading input: {exc}", file=sys.stderr)
+            sys.exit(1)
 
     if args.calibrate:
         _cmd_calibrate(records)
@@ -179,6 +191,18 @@ def _cmd_calibrate(records) -> None:
         print("\n→ alpha close to 0.0: elo alone is sufficient. Odds adds little.")
     else:
         print(f"\n→ Optimal blend at alpha={best_brier['alpha']:.2f}: market anchor + elo signal both contribute.")
+
+
+def _read_text_input(path: str):
+    """Read plain-text match data, auto-matching Elo from lookup table."""
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    from wcpm.data.text_input import parse_text
+    try:
+        return parse_text(text)
+    except (ValueError, KeyError) as exc:
+        print(f"Error parsing text input: {exc}", file=sys.stderr)
+        sys.exit(1)
 
 
 def _load_model(name: str):
