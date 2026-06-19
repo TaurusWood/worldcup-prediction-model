@@ -1,0 +1,6 @@
+match_id,team_a,team_b,odds_a_win,odds_draw,odds_b_win,elo_a,elo_b
+WC2018_G_D_ARGvISL,Argentina,Iceland,1.50,4.00,7.00,1980,1700
+WC2018_G_A_RUSvKSA,Russia,SaudiArabia,1.36,4.50,7.50,1900,1600
+WC2022_G_C_ARGvMEX,Argentina,Mexico,1.65,3.60,5.50,1950,1780
+WC2022_G_F_BELvCAN,Belgium,Canada,1.44,4.33,6.50,1920,1650
+WC2022_G_H_PORvGHA,Portugal,Ghana,1.40,4.20,7.50,1930,1600

@@ -61,29 +61,66 @@ WCPM-v1
 - 小组第三晋级规则
 - 三东道主（美/加/墨）主场效应
 
+## 快速开始
+
+```bash
+# 安装
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[test]"
+
+# 运行测试
+python -m pytest tests -v
+
+# 预测
+python -m wcpm data/sample/sample_matches.csv -o predictions.csv
+```
+
+### 输入 CSV 格式
+
+```csv
+match_id,team_a,team_b,odds_a_win,odds_draw,odds_b_win,elo_a,elo_b
+```
+
+### 输出 CSV 格式
+
+```csv
+match_id,team_a,team_b,p_a_win,p_draw,p_b_win,upset_risk,top_score_1,top_score_2,top_score_3
+```
+
 ## 项目结构
 
 ```
 worldcup-prediction-model/
-├── README.md                           # 项目总览
+├── README.md
+├── pyproject.toml
 ├── docs/
 │   ├── decisions/
-│   │   └── decision-log.md             # 决策日志
+│   │   └── decision-log.md
 │   └── specs/
-│       ├── wcpm-v1-spec.md             # 模型完整规范
-│       └── dataset-spec-v1.md          # 数据集字段规范
+│       ├── wcpm-v1-spec.md
+│       └── dataset-spec-v1.md
 ├── data/
-│   ├── README.md                       # 数据说明
-│   ├── raw/                            # 原始数据
-│   └── processed/                      # 处理后数据
-├── models/                             # 训练好的模型
-│   └── README.md
-├── notebooks/                          # Jupyter 分析 notebooks
-│   └── README.md
-├── src/                                # 源代码
-│   └── README.md
-├── tests/                              # 测试
-│   └── README.md
+│   ├── sample/
+│   │   └── sample_matches.csv
+│   ├── raw/
+│   └── processed/
+├── src/wcpm/
+│   ├── __init__.py
+│   ├── __main__.py                     # CLI 入口
+│   ├── data/
+│   │   ├── schema.py                   # MatchRecord + 字段校验
+│   │   └── io.py                       # CSV 读写
+│   ├── models/
+│   │   └── baseline_odds.py            # Baseline 0: 赔率隐含概率
+│   └── evaluation/
+│       └── metrics.py                  # Brier / Accuracy / Upset 指标
+├── tests/
+│   ├── conftest.py
+│   ├── test_schema.py
+│   ├── test_baseline_odds.py
+│   ├── test_data_leakage.py
+│   └── test_metrics.py
 └── .gitignore
 ```
 
