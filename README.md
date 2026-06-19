@@ -80,6 +80,9 @@ python -m wcpm data/sample/sample_matches.csv -o predictions.csv --model odds
 
 # 模型评估对比（需含实际赛果的 CSV）
 python -m wcpm data/sample/sample_labeled.csv --evaluate
+
+# 冷门误判审计（逐场对比 + 聚合统计）
+python -m wcpm data/sample/worldcup_2022_group.csv --audit -o audit.csv
 ```
 
 ### 输入 CSV 格式
@@ -123,7 +126,8 @@ worldcup-prediction-model/
 │   │   └── elo_poisson.py             # Baseline 1: Elo + Poisson 比分分布
 │   └── evaluation/
 │       ├── metrics.py                  # Brier / Accuracy / Upset 指标
-│       └── evaluate.py                # 模型评估 + 对比管线
+│       ├── evaluate.py                # 模型评估 + 对比管线
+│       └── audit.py                   # 冷门误判逐场审计
 ├── tests/
 │   ├── conftest.py
 │   ├── test_schema.py

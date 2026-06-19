@@ -9,6 +9,9 @@ Usage::
 
     # Evaluate (requires actual_goals_a/b and actual_result in CSV)
     python -m wcpm input.csv --evaluate
+
+    # Audit (per-match upset error diagnosis + summary)
+    python -m wcpm input.csv --audit -o audit.csv
 """
 
 import argparse
@@ -48,6 +51,13 @@ def main() -> None:
              "and print metrics.  Input CSV MUST contain label fields "
              "(actual_goals_a, actual_goals_b, actual_result).",
     )
+    parser.add_argument(
+        "--audit",
+        action="store_true",
+        help="Run upset error audit: per-match odds vs elo comparison + aggregate summary. "
+             "Writes per-match CSV to --output and prints summary to stdout. "
+             "Input CSV MUST contain label fields.",
+    )
     args = parser.parse_args()
 
     # Lazy imports — keep CLI startup fast.
@@ -59,7 +69,9 @@ def main() -> None:
         print(f"Error reading input: {exc}", file=sys.stderr)
         sys.exit(1)
 
-    if args.evaluate:
+    if args.audit:
+        _cmd_audit(records, args)
+    elif args.evaluate:
         _cmd_evaluate(records)
     else:
         _cmd_predict(records, args)
@@ -95,6 +107,27 @@ def _cmd_evaluate(records) -> None:
 
     comparison = compare_models(records)
     print(format_comparison(comparison))
+
+
+def _cmd_audit(records, args) -> None:
+    # Check labels
+    missing = [r.match_id for r in records if r.actual_result is None]
+    if missing:
+        print(
+            f"Error: {len(missing)} record(s) missing actual_result.\n"
+            f"--audit requires label fields in the input CSV.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    from wcpm.evaluation.audit import run_audit, write_audit_csv, summarize, format_summary
+
+    rows = run_audit(records)
+    write_audit_csv(rows, args.output)
+    stats = summarize(rows)
+
+    print(format_summary(stats))
+    print(f"\nPer-match audit written to {args.output}")
 
 
 def _load_model(name: str):

@@ -193,7 +193,32 @@ World Cup Match Prediction Model 项目决策日志。
   - 博彩赔率在爆冷识别上远超 Elo（recall 85.7% vs 28.6%）
   - Elo 的机械式预测对冷门不敏感，这是后续需要修正的方向
   - 10 场样本下 brier 0.61 vs 0.60 的差距在 48 场上缩小到 0.599 vs 0.602
-- **测试**: 111 tests pass
+- **测试**: 128 tests pass
+
+### D018: Upset Error Audit — 冷门漏判根因定位
+
+- **日期**: 2026-06-19
+- **决策**: 实现 `wcpm.evaluation.audit` 模块，逐场诊断冷门误判类型
+- **输出**: per-match CSV + 聚合统计表（CLI: `--audit`）
+
+**48 场审计关键发现**:
+
+| 发现 | 数据 |
+|------|------|
+| Odds 抓到但 Elo 漏掉的冷门 | **5 场** (odds recall 85.7% vs elo 28.6%) |
+| 两模型共同漏掉 | **0 场** |
+| Elo 抓到但 Odds 漏掉 | 1 场 |
+| Elo 是否系统性低估平局 | **否** — avg P(draw) odds=24.9%, elo=24.4%, 差距仅 0.5% |
+| Top-3 比分命中率 | 35.4% (17/48) |
+
+**结论**:
+- EloPoisson 冷门漏判不是因为低估平局，而是因为**低估弱队胜率**（给了弱队太低的 win probability）
+- 纯 Elo 模型无法捕捉市场已定价的冷门信号（状态、伤病、战术、动机）
+- 下一步优先级：市场赔率校准 > 小组激励 > Dixon-Coles
+- 不建议单独加小组激励引擎——先在 Elo 预测上叠加 market_implied 校准
+
+- **CLI**: `python -m wcpm input.csv --audit -o audit.csv`
+- **测试**: 128 tests pass
 
 ---
 
@@ -293,15 +318,16 @@ World Cup Match Prediction Model 项目决策日志。
 3. ✅ 构建 Baseline 0：赔率隐含概率模型（已完成，64 tests pass）
 4. ✅ 构建 Baseline 1：Elo + Poisson 比分分布模型（已完成，CLI 已接入）
 5. ✅ 评估模块：Baseline 0 vs Baseline 1 对比（已完成）
-6. ✅ 2022 世界杯小组赛 48 场完整评估基线（已完成，111 tests pass）
-7. 🔜 扩展到 2018 世界杯小组赛 48 场（联合 96 场评估）
-8. 🔜 Dixon-Coles 低比分修正（降低平局概率偏差）
-9. 🔜 实现 WCPM-v1 MVP 版本（12 个核心变量）
-10. 🔜 执行消融实验和假设检验
+6. ✅ 2022 世界杯小组赛 48 场完整评估基线（已完成）
+7. ✅ Upset Error Audit — 冷门漏判根因定位（已完成，128 tests pass）
+8. 🔜 市场赔率校准：EloPoisson 叠加 market_implied 做 hybrid（不引入新特征）
+9. 🔜 扩展到 2018 世界杯小组赛 48 场（联合 96 场验证）
+10. 🔜 Dixon-Coles 低比分修正
+11. 🔜 实现 WCPM-v1 MVP 版本（12 个核心变量）
 7. 🔜 Dixon-Coles 低比分修正（降低平局概率偏差）
 8. 🔜 实现 WCPM-v1 MVP 版本（12 个核心变量）
 9. 🔜 执行消融实验和假设检验
 
 ---
 
-*最后更新: 2026-06-19 | 版本: 1.5*
+*最后更新: 2026-06-19 | 版本: 1.6*
