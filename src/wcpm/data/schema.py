@@ -82,6 +82,9 @@ class MatchRecord:
     p_a_win: Optional[float] = None
     p_draw: Optional[float] = None
     p_b_win: Optional[float] = None
+    top_score_1: Optional[str] = None   # e.g. "1-0"
+    top_score_2: Optional[str] = None
+    top_score_3: Optional[str] = None
 
     def as_input_dict(self) -> dict:
         """Return only the pre-match input fields as a dict."""

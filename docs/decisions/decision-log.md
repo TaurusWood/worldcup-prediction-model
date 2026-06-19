@@ -139,7 +139,20 @@ World Cup Match Prediction Model 项目决策日志。
 
 ---
 
-## Rejected（已否决）
+### D014: Baseline 1 范围限定
+
+- **日期**: 2026-06-19
+- **决策**: Baseline 1 (EloPoisson) 范围严格限定为 Elo + 独立 Poisson，不含任何额外特征层
+- **参数**: base_goals=1.2（均势时期望进球/队），elo_scale=800（Elo 敏感度），max_goals=8（截断点）
+- **输出**: p_a_win, p_draw, p_b_win, top_score_1/2/3
+- **不包含**: 身价、伤病、战术风格、小组激励、裁判适配、东道主效应
+- **原因**:
+  - 目标不是比赔率更准，而是让项目首次具备"比分分布生成能力"
+  - 保持足够窄的范围才能形成清晰的比较基线
+  - EloPoisson 的平局概率天然偏高（独立 Poisson 特性），后续版本通过 Dixon-Coles 修正
+- **状态**: 已实现，87 tests pass
+
+---
 
 ### R001: 直接使用 GDP/政治稳定性作为预测变量
 
@@ -233,11 +246,13 @@ World Cup Match Prediction Model 项目决策日志。
 1. ✅ 编写 WCPM-v1 完整模型规范（已完成）
 2. ✅ 编写数据集字段规范（已完成）
 3. ✅ 构建 Baseline 0：赔率隐含概率模型（已完成，64 tests pass）
-4. 🔜 构建 Baseline 1：Elo + Poisson（输出比分 Top 3）
+4. ✅ 构建 Baseline 1：Elo + Poisson 比分分布模型（已完成，87 tests pass）
 5. 🔜 收集 2018/2022 世界杯小组赛真实数据
-6. 🔜 实现 WCPM-v1 MVP 版本（12 个核心变量）
-7. 🔜 执行消融实验和假设检验
+6. 🔜 Baseline 0 vs Baseline 1 vs 真实赛果对比
+7. 🔜 Dixon-Coles 低比分修正（降低平局概率偏差）
+8. 🔜 实现 WCPM-v1 MVP 版本（12 个核心变量）
+9. 🔜 执行消融实验和假设检验
 
 ---
 
-*最后更新: 2026-06-19 | 版本: 1.1*
+*最后更新: 2026-06-19 | 版本: 1.2*

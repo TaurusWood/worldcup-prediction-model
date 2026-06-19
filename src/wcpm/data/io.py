@@ -85,8 +85,8 @@ def read_matches(path: str | Path) -> List[MatchRecord]:
 def write_predictions(records: List[MatchRecord], path: str | Path) -> None:
     """Write prediction results to CSV.
 
-    ``top_score_*`` columns are left empty for Baseline 0 (odds-only
-    models cannot produce score distributions).
+    ``top_score_*`` columns are populated when the model supports score
+    distribution (Baseline 1+); left empty for Baseline 0.
     """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -105,9 +105,9 @@ def write_predictions(records: List[MatchRecord], path: str | Path) -> None:
                 "p_draw": f"{r.p_draw:.6f}",
                 "p_b_win": f"{r.p_b_win:.6f}",
                 "upset_risk": f"{upset_risk:.6f}",
-                "top_score_1": "",
-                "top_score_2": "",
-                "top_score_3": "",
+                "top_score_1": r.top_score_1 or "",
+                "top_score_2": r.top_score_2 or "",
+                "top_score_3": r.top_score_3 or "",
             })
 
 

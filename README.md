@@ -112,13 +112,15 @@ worldcup-prediction-model/
 │   │   ├── schema.py                   # MatchRecord + 字段校验
 │   │   └── io.py                       # CSV 读写
 │   ├── models/
-│   │   └── baseline_odds.py            # Baseline 0: 赔率隐含概率
+│   │   ├── baseline_odds.py            # Baseline 0: 赔率隐含概率
+│   │   └── elo_poisson.py             # Baseline 1: Elo + Poisson 比分分布
 │   └── evaluation/
 │       └── metrics.py                  # Brier / Accuracy / Upset 指标
 ├── tests/
 │   ├── conftest.py
 │   ├── test_schema.py
 │   ├── test_baseline_odds.py
+│   ├── test_elo_poisson.py
 │   ├── test_data_leakage.py
 │   └── test_metrics.py
 └── .gitignore
