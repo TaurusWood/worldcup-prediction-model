@@ -20,6 +20,26 @@ _OUTPUT_COLUMNS = [
     "top_score_3",
 ]
 
+# Threshold: only report upset_risk when a clear favorite exists.
+_FAVORITE_THRESHOLD = 0.60
+
+
+def compute_upset_risk(p_a_win: float, p_draw: float, p_b_win: float) -> float:
+    """Compute upset risk: probability the favorite does NOT win.
+
+    Upset risk = 1 - favorite_win_prob, where favorite is the team with
+    the higher win probability (draw excluded).  Returns 0.0 when no team
+    reaches the favorite threshold (i.e., the match is too balanced to
+    have a meaningful "upset").
+
+    This matches the project's definition: upset = "the favorite failed
+    to win", not general prediction uncertainty.
+    """
+    fav_prob = max(p_a_win, p_b_win)
+    if fav_prob < _FAVORITE_THRESHOLD:
+        return 0.0
+    return 1.0 - fav_prob
+
 
 def read_matches(path: str | Path) -> List[MatchRecord]:
     """Read match data from CSV, returning validated MatchRecord objects.
@@ -74,7 +94,9 @@ def write_predictions(records: List[MatchRecord], path: str | Path) -> None:
         writer = csv.DictWriter(fh, fieldnames=_OUTPUT_COLUMNS, extrasaction="ignore")
         writer.writeheader()
         for r in records:
-            upset_risk = 1.0 - max(r.p_a_win or 0, r.p_draw or 0, r.p_b_win or 0)
+            upset_risk = compute_upset_risk(
+                r.p_a_win or 0, r.p_draw or 0, r.p_b_win or 0
+            )
             writer.writerow({
                 "match_id": r.match_id,
                 "team_a": r.team_a,

@@ -49,8 +49,11 @@ class MatchRecord:
     Input fields (pre-match, always required) are positional-only in spirit;
     label fields are keyword-only and default to None.
 
-    Computed fields (elo_diff, p_a_win, p_draw, p_b_win) are populated by
+    Computed fields (elo_diff, market_implied_*) are populated by
     ``compute_fields()``, not by the caller.
+
+    Model output fields (p_a_win, p_draw, p_b_win) are set exclusively by
+    model ``predict()`` methods — never by data-loading code.
     """
 
     # -- input fields (pre-match available) --------------------------------
@@ -63,8 +66,11 @@ class MatchRecord:
     elo_a: float
     elo_b: float
 
-    # -- computed fields ---------------------------------------------------
+    # -- computed fields (derived from inputs) -----------------------------
     elo_diff: Optional[float] = None
+    market_implied_a: Optional[float] = None   # overround-corrected from odds
+    market_implied_draw: Optional[float] = None
+    market_implied_b: Optional[float] = None
 
     # -- label fields (post-match only) ------------------------------------
     actual_goals_a: Optional[int] = None
@@ -72,7 +78,7 @@ class MatchRecord:
     actual_result: Optional[str] = None   # "a_win" | "draw" | "b_win"
     upset_label: Optional[str] = None
 
-    # -- prediction output fields ------------------------------------------
+    # -- prediction output fields (set by model.predict()) -----------------
     p_a_win: Optional[float] = None
     p_draw: Optional[float] = None
     p_b_win: Optional[float] = None
@@ -91,23 +97,25 @@ class MatchRecord:
 # ---------------------------------------------------------------------------
 
 def compute_fields(record: MatchRecord) -> MatchRecord:
-    """Fill in derived fields (elo_diff, implied probabilities).
+    """Fill in derived input-feature fields (elo_diff, market_implied_*).
+
+    These are INPUT-SIDE features computed from raw odds, NOT model outputs.
+    Model predictions (p_a_win, p_draw, p_b_win) are set by model.predict().
 
     Returns *record* so it can be used in a pipeline.
     """
     record.elo_diff = record.elo_a - record.elo_b
 
-    # Overround-corrected implied probabilities are computed here so
-    # schema.py can work self-contained; the authoritative formula lives
-    # in baseline_odds.overround_correct.  We inline the arithmetic to
-    # avoid a circular import.
+    # Overround-corrected implied probabilities — these are input features,
+    # not model predictions.  They represent what the betting market thinks,
+    # before any model adjustment.
     raw_a = 1.0 / record.odds_a_win
     raw_d = 1.0 / record.odds_draw
     raw_b = 1.0 / record.odds_b_win
     overround = raw_a + raw_d + raw_b - 1.0
-    record.p_a_win = raw_a / (1.0 + overround)
-    record.p_draw = raw_d / (1.0 + overround)
-    record.p_b_win = raw_b / (1.0 + overround)
+    record.market_implied_a = raw_a / (1.0 + overround)
+    record.market_implied_draw = raw_d / (1.0 + overround)
+    record.market_implied_b = raw_b / (1.0 + overround)
 
     return record
 
@@ -159,12 +167,15 @@ def validate_input(record: MatchRecord) -> list[str]:
                 f"elo_a - elo_b = {expected}"
             )
 
-    # -- probability sum ---------------------------------------------------
-    if record.p_a_win is not None and record.p_draw is not None and record.p_b_win is not None:
-        total = record.p_a_win + record.p_draw + record.p_b_win
+    # -- market implied probability sum -----------------------------------
+    if (record.market_implied_a is not None
+            and record.market_implied_draw is not None
+            and record.market_implied_b is not None):
+        total = record.market_implied_a + record.market_implied_draw + record.market_implied_b
         if not math.isclose(total, 1.0, rel_tol=1e-6):
             errors.append(
-                f"[{record.match_id}] probabilities sum to {total}, expected 1.0"
+                f"[{record.match_id}] market implied probabilities sum to {total}, "
+                f"expected 1.0"
             )
 
     return errors

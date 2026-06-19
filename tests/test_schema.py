@@ -39,14 +39,21 @@ def test_elo_diff_computation(minimal_record):
     assert minimal_record.elo_diff == minimal_record.elo_a - minimal_record.elo_b
 
 
-def test_compute_fields_fills_probabilities(minimal_record):
-    assert minimal_record.p_a_win is not None
-    assert minimal_record.p_draw is not None
-    assert minimal_record.p_b_win is not None
+def test_compute_fields_fills_market_implied(minimal_record):
+    """compute_fields fills market_implied_* (input features), NOT p_* (model output)."""
+    assert minimal_record.market_implied_a is not None
+    assert minimal_record.market_implied_draw is not None
+    assert minimal_record.market_implied_b is not None
+    # Model output must NOT be set by compute_fields
+    assert minimal_record.p_a_win is None
+    assert minimal_record.p_draw is None
+    assert minimal_record.p_b_win is None
 
 
 def test_compute_fields_probability_sum(minimal_record):
-    total = minimal_record.p_a_win + minimal_record.p_draw + minimal_record.p_b_win
+    total = (minimal_record.market_implied_a
+             + minimal_record.market_implied_draw
+             + minimal_record.market_implied_b)
     assert math.isclose(total, 1.0, rel_tol=1e-12)
 
 
@@ -106,10 +113,10 @@ def test_validate_elo_diff_mismatch(minimal_record):
     assert any("elo_diff" in e for e in errors)
 
 
-def test_validate_probability_sum_wrong(minimal_record):
-    minimal_record.p_b_win = 0.5  # breaks the sum
+def test_validate_market_implied_sum_wrong(minimal_record):
+    minimal_record.market_implied_b = 0.5  # breaks the sum
     errors = validate_input(minimal_record)
-    assert any("probabilities sum" in e for e in errors)
+    assert any("market implied probabilities sum" in e for e in errors)
 
 
 # ------------------------------------------------------------------

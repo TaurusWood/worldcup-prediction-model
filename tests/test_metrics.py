@@ -165,3 +165,41 @@ def test_assign_upset_b_is_favorite():
 def test_assign_no_upset_when_no_clear_favorite():
     """No team has >= 60% → expected regardless of result."""
     assert assign_upset_label(0.40, 0.25, 0.35, "a_win") == "expected"
+
+
+# ------------------------------------------------------------------
+# compute_upset_risk
+# ------------------------------------------------------------------
+
+from wcpm.data.io import compute_upset_risk
+
+
+def test_upset_risk_clear_favorite():
+    """Favorite at 75% → upset_risk = 25%."""
+    assert math.isclose(compute_upset_risk(0.75, 0.15, 0.10), 0.25, rel_tol=1e-10)
+
+
+def test_upset_risk_b_is_favorite():
+    """B is favorite at 65% → upset_risk = 35%."""
+    assert math.isclose(compute_upset_risk(0.20, 0.15, 0.65), 0.35, rel_tol=1e-10)
+
+
+def test_upset_risk_no_clear_favorite():
+    """No team >= 60% → upset_risk = 0 (too balanced for meaningful upset)."""
+    assert compute_upset_risk(0.45, 0.10, 0.45) == 0.0
+
+
+def test_upset_risk_at_threshold():
+    """Exactly at 60% threshold → upset_risk is computed."""
+    assert math.isclose(compute_upset_risk(0.60, 0.20, 0.20), 0.40, rel_tol=1e-10)
+
+
+def test_upset_risk_below_threshold():
+    """59.9% → just below threshold, returns 0."""
+    assert compute_upset_risk(0.599, 0.20, 0.201) == 0.0
+
+
+def test_upset_risk_draw_not_considered():
+    """Draw probability should not affect favorite identification."""
+    # A has 50%, B has 20%, Draw has 30%. Fav is A (50%), below threshold.
+    assert compute_upset_risk(0.50, 0.30, 0.20) == 0.0

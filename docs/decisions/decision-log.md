@@ -94,6 +94,49 @@ World Cup Match Prediction Model 项目决策日志。
 - **决策**: 每场比赛只能使用开赛前已知数据
 - **禁止**: 用整届赛后表现回推小组赛、用赛后身价变化、用淘汰赛后排名、用赛后 xG
 
+### D010: 技术栈选型
+
+- **日期**: 2026-06-19
+- **决策**: Python 3.11+, hatchling 构建, pandas + numpy + scipy 运行时, pytest 测试
+- **原因**:
+  - 简单可维护，低成本起步
+  - CSV 作为数据交换格式，无需数据库
+  - 不引入深度学习框架、复杂 ML 平台、Web 框架
+  - 后续可按需升级（sklearn 做校准、parquet 做存储）
+
+### D011: MVP 工程闭环状态
+
+- **日期**: 2026-06-19
+- **决策**: MVP 工程闭环完成，预测能力处于赔率基线阶段
+- **已完成**:
+  - pyproject.toml + src/wcpm/ 包结构
+  - schema.py: MatchRecord dataclass, INPUT/LABEL_FIELDS 互斥
+  - baseline_odds.py: overround_correct + BaselineOdds
+  - io.py: CSV 读写，read_matches/write_predictions
+  - metrics.py: Brier Score, 1X2 Accuracy, Upset Recall/Precision, assign_upset_label
+  - CLI: python -m wcpm input.csv -o output.csv
+  - 测试: 64 tests, 100% pass
+- **未完成**: 还不能输出比分 Top 3（需 Baseline 1: Elo+Poisson）
+
+### D012: market_implied_* 与 p_* 字段分离
+
+- **日期**: 2026-06-19
+- **决策**: MatchRecord 中 market_implied_a/draw/b 为输入侧衍生特征（由 compute_fields() 填充），p_a_win/draw/b 为模型输出（仅由 model.predict() 写入）
+- **原因**:
+  - 旧设计在 compute_fields() 中直接填充 p_*，模糊了"输入特征"和"模型预测"的边界
+  - 后续模型（Elo+Poisson 等）需要基于 market_implied_* 做调整后输出不同的 p_*
+  - Baseline 0 中 p_* = market_implied_*（无调整），但字段职责已经分离
+
+### D013: upset_risk 定义
+
+- **日期**: 2026-06-19
+- **决策**: upset_risk = 1 - favorite_win_prob，仅在 favorite_prob ≥ 60% 时输出，否则为 0
+- **原因**:
+  - 旧定义 1 - max(p_a, p_d, p_b) 本质是"不确定性"，不是"爆冷风险"
+  - 项目定义中爆冷 = "热门方未胜"，应基于热门方胜率计算
+  - 均势比赛（无明确热门）不应有"爆冷"概念
+  - draw 概率不参与 favorite 判定（平局不是"一方赢"）
+
 ---
 
 ## Rejected（已否决）
@@ -187,13 +230,14 @@ World Cup Match Prediction Model 项目决策日志。
 
 ## Next Step（下一步）
 
-1. 编写 WCPM-v1 完整模型规范（docs/specs/wcpm-v1-spec.md）
-2. 编写数据集字段规范（docs/specs/dataset-spec-v1.md）
-3. 收集 2018/2022 世界杯小组赛数据
-4. 构建 Baseline 0（赔率）和 Baseline 1（Elo+Poisson）
-5. 实现 WCPM-v1 MVP 版本
-6. 执行消融实验和假设检验
+1. ✅ 编写 WCPM-v1 完整模型规范（已完成）
+2. ✅ 编写数据集字段规范（已完成）
+3. ✅ 构建 Baseline 0：赔率隐含概率模型（已完成，64 tests pass）
+4. 🔜 构建 Baseline 1：Elo + Poisson（输出比分 Top 3）
+5. 🔜 收集 2018/2022 世界杯小组赛真实数据
+6. 🔜 实现 WCPM-v1 MVP 版本（12 个核心变量）
+7. 🔜 执行消融实验和假设检验
 
 ---
 
-*最后更新: 2026-06-19*
+*最后更新: 2026-06-19 | 版本: 1.1*

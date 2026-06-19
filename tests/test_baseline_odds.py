@@ -75,6 +75,16 @@ def test_negative_odds_raises():
         overround_correct(2.0, 3.0, 0.0)
 
 
+def test_nan_odds_raises():
+    with pytest.raises(ValueError, match="NaN"):
+        overround_correct(float("nan"), 3.0, 4.0)
+
+
+def test_inf_odds_raises():
+    with pytest.raises(ValueError, match="infinite"):
+        overround_correct(float("inf"), 3.0, 4.0)
+
+
 def test_negative_overround_still_works():
     """If odds imply negative overround (arbitrage), formula still produces
     valid probabilities that sum to 1."""
