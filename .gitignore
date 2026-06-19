@@ -46,6 +46,12 @@ models/*.pt
 models/*.pth
 models/*.onnx
 
+# Output files
+predictions.csv
+outputs/*.csv
+outputs/*.md
+!outputs/README.md
+
 # Environment & secrets
 .env
 .env.*
