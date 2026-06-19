@@ -161,6 +161,18 @@ World Cup Match Prediction Model 项目决策日志。
   - Baseline 0 (odds) 保留用于对比验证
   - 端到端测试覆盖两个模型路径（test_cli.py, 7 tests）
 
+### D016: 评估模块 — 从"能预测"到"能判断预测好坏"
+
+- **日期**: 2026-06-19
+- **决策**: 实现 `wcpm.evaluation.evaluate` 模块，支持 CLI `--evaluate` 模式
+- **功能**:
+  - `evaluate_model()`: 对单个模型输出 Brier / Accuracy / Upset Recall-Precision
+  - `compare_models()`: 并行运行 Baseline 0 (odds) 和 Baseline 1 (elo-poisson)，输出对比表
+  - CLI: `python -m wcpm input.csv --evaluate` 一键对比
+- **输入要求**: CSV 必须含 `actual_goals_a`, `actual_goals_b`, `actual_result` 标签字段
+- **示例数据**: `data/sample/sample_labeled.csv`（10 场 2022 世界杯真实赛果）
+- **测试**: 105 tests pass，含 9 个评估专项测试 + 2 个 CLI e2e
+
 ---
 
 ## Rejected（已否决）
@@ -257,13 +269,13 @@ World Cup Match Prediction Model 项目决策日志。
 1. ✅ 编写 WCPM-v1 完整模型规范（已完成）
 2. ✅ 编写数据集字段规范（已完成）
 3. ✅ 构建 Baseline 0：赔率隐含概率模型（已完成，64 tests pass）
-4. ✅ 构建 Baseline 1：Elo + Poisson 比分分布模型（已完成，CLI 已接入，94 tests pass）
-5. 🔜 收集 2018/2022 世界杯小组赛真实数据
-6. 🔜 Baseline 0 vs Baseline 1 vs 真实赛果对比
+4. ✅ 构建 Baseline 1：Elo + Poisson 比分分布模型（已完成，CLI 已接入）
+5. ✅ 评估模块：Baseline 0 vs Baseline 1 对比（已完成，105 tests pass）
+6. 🔜 收集 2018/2022 世界杯小组赛真实数据（扩大到 96 场）
 7. 🔜 Dixon-Coles 低比分修正（降低平局概率偏差）
 8. 🔜 实现 WCPM-v1 MVP 版本（12 个核心变量）
 9. 🔜 执行消融实验和假设检验
 
 ---
 
-*最后更新: 2026-06-19 | 版本: 1.3*
+*最后更新: 2026-06-19 | 版本: 1.4*

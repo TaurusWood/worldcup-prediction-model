@@ -110,3 +110,36 @@ def test_cli_missing_input():
         capture_output=True, text=True,
     )
     assert result.returncode != 0
+
+
+# ------------------------------------------------------------------
+# --evaluate mode
+# ------------------------------------------------------------------
+
+LABELED_CSV = SAMPLE_CSV.parent / "sample_labeled.csv"
+
+
+def test_cli_evaluate_produces_comparison():
+    """--evaluate must print a side-by-side metrics table."""
+    result = subprocess.run(
+        [sys.executable, "-m", "wcpm", str(LABELED_CSV), "--evaluate"],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 0, f"CLI --evaluate failed: {result.stderr}"
+    output = result.stdout
+    assert "odds" in output
+    assert "elo-poisson" in output
+    assert "brier" in output
+    assert "accuracy" in output
+    assert "upset_recall" in output
+    assert "upset_precision" in output
+
+
+def test_cli_evaluate_without_labels_fails():
+    """--evaluate on a CSV without actual_result must exit non-zero."""
+    result = subprocess.run(
+        [sys.executable, "-m", "wcpm", str(SAMPLE_CSV), "--evaluate"],
+        capture_output=True, text=True,
+    )
+    assert result.returncode != 0
+    assert "actual_result" in result.stderr

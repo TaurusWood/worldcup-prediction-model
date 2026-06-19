@@ -72,8 +72,14 @@ pip install -e ".[test]"
 # 运行测试
 python -m pytest tests -v
 
-# 预测
+# 预测（默认 elo-poisson，输出比分 Top 3）
 python -m wcpm data/sample/sample_matches.csv -o predictions.csv
+
+# 预测（Baseline 0，仅有概率无比分）
+python -m wcpm data/sample/sample_matches.csv -o predictions.csv --model odds
+
+# 模型评估对比（需含实际赛果的 CSV）
+python -m wcpm data/sample/sample_labeled.csv --evaluate
 ```
 
 ### 输入 CSV 格式
@@ -102,7 +108,8 @@ worldcup-prediction-model/
 │       └── dataset-spec-v1.md
 ├── data/
 │   ├── sample/
-│   │   └── sample_matches.csv
+│   │   ├── sample_matches.csv         # 5 场示例（无标签）
+│   │   └── sample_labeled.csv         # 10 场 2022 真实赛果（有标签）
 │   ├── raw/
 │   └── processed/
 ├── src/wcpm/
@@ -115,12 +122,15 @@ worldcup-prediction-model/
 │   │   ├── baseline_odds.py            # Baseline 0: 赔率隐含概率
 │   │   └── elo_poisson.py             # Baseline 1: Elo + Poisson 比分分布
 │   └── evaluation/
-│       └── metrics.py                  # Brier / Accuracy / Upset 指标
+│       ├── metrics.py                  # Brier / Accuracy / Upset 指标
+│       └── evaluate.py                # 模型评估 + 对比管线
 ├── tests/
 │   ├── conftest.py
 │   ├── test_schema.py
 │   ├── test_baseline_odds.py
 │   ├── test_elo_poisson.py
+│   ├── test_evaluate.py
+│   ├── test_cli.py
 │   ├── test_data_leakage.py
 │   └── test_metrics.py
 └── .gitignore

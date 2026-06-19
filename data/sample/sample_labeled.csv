@@ -1,0 +1,11 @@
+match_id,team_a,team_b,odds_a_win,odds_draw,odds_b_win,elo_a,elo_b,actual_goals_a,actual_goals_b,actual_result,upset_label
+WC2022_G_C_ARGvKSA,Argentina,SaudiArabia,1.18,7.00,15.00,2000,1500,1,2,b_win,major_upset
+WC2022_G_E_GERvJPN,Germany,Japan,1.44,4.33,7.00,1950,1700,1,2,b_win,upset
+WC2022_G_E_ESPvCRC,Spain,CostaRica,1.20,6.50,13.00,2000,1600,7,0,a_win,expected
+WC2022_G_F_BELvCAN,Belgium,Canada,1.50,4.00,6.50,1900,1650,1,0,a_win,near_upset
+WC2022_G_G_BRAvSRB,Brazil,Serbia,1.40,4.50,8.00,2100,1750,2,0,a_win,expected
+WC2022_G_D_FRAvAUS,France,Australia,1.30,5.00,10.00,2050,1550,4,1,a_win,expected
+WC2022_G_H_PORvGHA,Portugal,Ghana,1.44,4.33,7.00,1950,1550,3,2,a_win,near_upset
+WC2022_G_F_CROvMAR,Croatia,Morocco,2.20,3.10,3.50,1850,1700,0,0,draw,expected
+WC2022_G_D_DENvTUN,Denmark,Tunisia,1.50,4.00,7.00,1850,1550,0,0,draw,upset
+WC2022_G_H_URUvKOR,Uruguay,SouthKorea,1.80,3.40,4.50,1850,1700,0,0,draw,expected
