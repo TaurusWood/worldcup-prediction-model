@@ -218,7 +218,37 @@ World Cup Match Prediction Model 项目决策日志。
 - 不建议单独加小组激励引擎——先在 Elo 预测上叠加 market_implied 校准
 
 - **CLI**: `python -m wcpm input.csv --audit -o audit.csv`
-- **测试**: 128 tests pass
+- **测试**: 148 tests pass
+
+### D019: Hybrid Calibration Sweep — 市场锚定实验
+
+- **日期**: 2026-06-19
+- **决策**: 实现 alpha sweep (0.0–1.0) 寻找最优 odds/elo 混合比
+- **方法**: `p_final = alpha * p_odds + (1-alpha) * p_elo`，scores 始终来自 elo-poisson
+
+**48 场 sweep 结果**:
+
+| alpha | Brier | Accuracy | Upset Recall | Upset Prec | 说明 |
+|:-----:|:-----:|:--------:|:------------:|:----------:|------|
+| 0.00 | 0.6023 | 0.5417 | 0.2857 | 0.2222 | pure elo |
+| 0.50 | 0.5996 | 0.5417 | 0.5714 | 0.3077 | |
+| 0.70 | 0.5992 | 0.5417 | 0.5714 | 0.2667 | |
+| **0.80** | **0.5991** | 0.5417 | 0.7143 | 0.3571 | ★brier |
+| 1.00 | 0.5994 | 0.5417 | **0.8571** | 0.3750 | pure odds ★upset |
+
+**结论**:
+- Brier 最优 alpha=0.80 (0.5991)，但 pure odds (0.5994) 差距仅 0.0003——可忽略
+- Accuracy 在所有 alpha 上完全持平 (54.17%)——blend 不改变 argmax 预测
+- Upset Recall 随 alpha 单调递增——更多 odds = 更多冷门被识别
+- **核心结论: 1X2 概率直接用 odds，EloPoisson 的价值在比分生成**
+
+**下一步决策**:
+- 不将 HybridModel 设为默认——alpha=1.0 (pure odds) 已足够
+- EloPoisson 保留为默认（因为它同时输出概率和比分，且概率不比 odds 差太多）
+- 未来改进方向：保持 1X2 概率的市场锚定，用非概率信号增强冷门识别
+
+- **CLI**: `python -m wcpm input.csv --calibrate`
+- **测试**: 148 tests pass
 
 ---
 
@@ -319,10 +349,11 @@ World Cup Match Prediction Model 项目决策日志。
 4. ✅ 构建 Baseline 1：Elo + Poisson 比分分布模型（已完成，CLI 已接入）
 5. ✅ 评估模块：Baseline 0 vs Baseline 1 对比（已完成）
 6. ✅ 2022 世界杯小组赛 48 场完整评估基线（已完成）
-7. ✅ Upset Error Audit — 冷门漏判根因定位（已完成，128 tests pass）
-8. 🔜 市场赔率校准：EloPoisson 叠加 market_implied 做 hybrid（不引入新特征）
-9. 🔜 扩展到 2018 世界杯小组赛 48 场（联合 96 场验证）
-10. 🔜 Dixon-Coles 低比分修正
+7. ✅ Upset Error Audit — 冷门漏判根因定位（已完成）
+8. ✅ Hybrid Calibration Sweep — alpha 0.0–1.0 实验完成（148 tests pass）
+   → 结论: 1X2 概率直接用 odds，Elo 价值在比分生成
+9. 🔜 扩展到 2018 世界杯小组赛 48 场（联合 96 场交叉验证）
+10. 🔜 基于 96 场的 Dixon-Coles 低比分修正
 11. 🔜 实现 WCPM-v1 MVP 版本（12 个核心变量）
 7. 🔜 Dixon-Coles 低比分修正（降低平局概率偏差）
 8. 🔜 实现 WCPM-v1 MVP 版本（12 个核心变量）
@@ -330,4 +361,4 @@ World Cup Match Prediction Model 项目决策日志。
 
 ---
 
-*最后更新: 2026-06-19 | 版本: 1.6*
+*最后更新: 2026-06-19 | 版本: 1.7*

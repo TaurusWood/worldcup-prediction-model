@@ -12,6 +12,9 @@ Usage::
 
     # Audit (per-match upset error diagnosis + summary)
     python -m wcpm input.csv --audit -o audit.csv
+
+    # Calibrate (alpha sweep: find optimal odds/elo blend)
+    python -m wcpm input.csv --calibrate
 """
 
 import argparse
@@ -58,6 +61,12 @@ def main() -> None:
              "Writes per-match CSV to --output and prints summary to stdout. "
              "Input CSV MUST contain label fields.",
     )
+    parser.add_argument(
+        "--calibrate",
+        action="store_true",
+        help="Run alpha sweep (0.0–1.0): blend odds/elo at each alpha and report metrics. "
+             "Finds the optimal market-anchored hybrid. Input CSV MUST contain label fields.",
+    )
     args = parser.parse_args()
 
     # Lazy imports — keep CLI startup fast.
@@ -69,7 +78,9 @@ def main() -> None:
         print(f"Error reading input: {exc}", file=sys.stderr)
         sys.exit(1)
 
-    if args.audit:
+    if args.calibrate:
+        _cmd_calibrate(records)
+    elif args.audit:
         _cmd_audit(records, args)
     elif args.evaluate:
         _cmd_evaluate(records)
@@ -128,6 +139,33 @@ def _cmd_audit(records, args) -> None:
 
     print(format_summary(stats))
     print(f"\nPer-match audit written to {args.output}")
+
+
+def _cmd_calibrate(records) -> None:
+    missing = [r.match_id for r in records if r.actual_result is None]
+    if missing:
+        print(
+            f"Error: {len(missing)} record(s) missing actual_result.\n"
+            f"--calibrate requires label fields in the input CSV.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    from wcpm.evaluation.calibration import alpha_sweep, format_sweep, find_best
+
+    results = alpha_sweep(records)
+    print(format_sweep(results))
+
+    best_brier = find_best(results, "brier")
+    best_upset = find_best(results, "upset_recall", lower_is_better=False)
+    print(f"\nBest Brier:       alpha={best_brier['alpha']:.2f}  ({best_brier['brier']:.4f})")
+    print(f"Best Upset Recall: alpha={best_upset['alpha']:.2f}  ({best_upset['upset_recall']:.4f})")
+    if best_brier["alpha"] > 0.90:
+        print("\n→ alpha close to 1.0: odds dominates. Elo is best used for score generation only.")
+    elif best_brier["alpha"] < 0.10:
+        print("\n→ alpha close to 0.0: elo alone is sufficient. Odds adds little.")
+    else:
+        print(f"\n→ Optimal blend at alpha={best_brier['alpha']:.2f}: market anchor + elo signal both contribute.")
 
 
 def _load_model(name: str):

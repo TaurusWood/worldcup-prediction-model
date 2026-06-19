@@ -144,3 +144,31 @@ def test_cli_evaluate_without_labels_fails():
     )
     assert result.returncode != 0
     assert "actual_result" in result.stderr
+
+
+# ------------------------------------------------------------------
+# --calibrate mode
+# ------------------------------------------------------------------
+
+def test_cli_calibrate_produces_sweep():
+    """--calibrate must print alpha sweep table."""
+    result = subprocess.run(
+        [sys.executable, "-m", "wcpm", str(WC2022_CSV), "--calibrate"],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 0, f"CLI --calibrate failed: {result.stderr}"
+    output = result.stdout
+    assert "alpha" in output
+    assert "brier" in output
+    assert "pure odds" in output
+    assert "pure elo" in output
+    assert "★brier" in output
+
+
+def test_cli_calibrate_without_labels_fails():
+    """--calibrate on CSV without labels must exit non-zero."""
+    result = subprocess.run(
+        [sys.executable, "-m", "wcpm", str(SAMPLE_CSV), "--calibrate"],
+        capture_output=True, text=True,
+    )
+    assert result.returncode != 0
