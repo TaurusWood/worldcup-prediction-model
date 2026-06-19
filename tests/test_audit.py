@@ -35,7 +35,7 @@ def test_audit_returns_48_rows(audit_rows):
 def test_audit_all_columns_present(audit_rows):
     expected = {
         "match_id", "team_a", "team_b", "elo_diff",
-        "actual_result", "upset_label",
+        "actual_result", "actual_score", "upset_label",
         "odds_p_a", "odds_p_draw", "odds_p_b", "odds_upset_risk", "odds_flagged",
         "elo_p_a", "elo_p_draw", "elo_p_b", "elo_upset_risk", "elo_flagged",
         "odds_correct", "elo_correct", "elo_score_hit",

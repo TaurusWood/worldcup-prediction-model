@@ -8,8 +8,11 @@ This is a diagnostic tool, NOT a model improvement.  Its job is to answer:
 - Which upsets did both models miss?
 - Which did odds catch but elo-poisson miss?
 - Does elo-poisson systematically underestimate draws?
-- What is the Top-3 score hit rate?
+- What is the Top-3 score hit rate vs a naive baseline?
 """
+
+# Static naive baseline: the 3 most common World Cup scores.
+NAIVE_TOP_SCORES = frozenset({"1-0", "1-1", "2-0"})
 
 import csv
 from copy import deepcopy
@@ -29,7 +32,7 @@ _FAVORITE_THRESHOLD = 0.60
 _UPSET_THRESHOLD = 0.25
 _AUDIT_COLUMNS = [
     "match_id", "team_a", "team_b", "elo_diff",
-    "actual_result", "upset_label",
+    "actual_result", "actual_score", "upset_label",
     "odds_p_a", "odds_p_draw", "odds_p_b", "odds_upset_risk", "odds_flagged",
     "elo_p_a", "elo_p_draw", "elo_p_b", "elo_upset_risk", "elo_flagged",
     "odds_correct", "elo_correct", "elo_score_hit",
@@ -76,12 +79,17 @@ def run_audit(records: List[MatchRecord]) -> List[dict]:
         o_risk = compute_upset_risk(o.p_a_win or 0, o.p_draw or 0, o.p_b_win or 0)
         e_risk = compute_upset_risk(e.p_a_win or 0, e.p_draw or 0, e.p_b_win or 0)
 
+        actual_score = ""
+        if orig.actual_goals_a is not None and orig.actual_goals_b is not None:
+            actual_score = f"{orig.actual_goals_a}-{orig.actual_goals_b}"
+
         rows.append({
             "match_id": orig.match_id,
             "team_a": orig.team_a,
             "team_b": orig.team_b,
             "elo_diff": orig.elo_diff or 0,
             "actual_result": orig.actual_result or "",
+            "actual_score": actual_score,
             "upset_label": orig.upset_label or "",
             "odds_p_a": round(o.p_a_win or 0, 4),
             "odds_p_draw": round(o.p_draw or 0, 4),
@@ -173,6 +181,13 @@ def summarize(rows: List[dict]) -> dict:
     score_total = sum(1 for r in rows
                       if r["actual_result"] != "")  # rows with actual results
 
+    # Naive score baseline
+    naive_hits = sum(
+        1 for r in rows
+        if f"{r['actual_result']}" not in ("", None)
+        and _actual_score_in_naive(r)
+    )
+
     return {
         "total": total,
         "n_upsets": n_upsets,
@@ -200,6 +215,7 @@ def summarize(rows: List[dict]) -> dict:
             "all_elo_avg_draw": round(all_elo_avg_draw, 4),
         },
         "elo_score_hit_rate": round(score_hits / score_total, 4) if score_total else 0,
+        "naive_score_hit_rate": round(naive_hits / score_total, 4) if score_total else 0,
     }
 
 
@@ -209,6 +225,11 @@ def _label_distribution(rows: List[dict]) -> dict:
         lbl = r["upset_label"]
         dist[lbl] = dist.get(lbl, 0) + 1
     return dist
+
+
+def _actual_score_in_naive(row: dict) -> bool:
+    """Check if actual score is in the naive top-scores set."""
+    return row.get("actual_score", "") in NAIVE_TOP_SCORES
 
 
 # ---------------------------------------------------------------------------
@@ -257,8 +278,11 @@ def format_summary(stats: dict) -> str:
     lines.append("")
 
     # Score hit rate
-    lines.append("  ── Score Prediction (EloPoisson only) ───────────")
-    lines.append(f"  Top-3 score hit rate: {stats['elo_score_hit_rate']:.4f}")
+    lines.append("  ── Score Prediction ────────────────────────────")
+    lines.append(f"  EloPoisson Top-3 hit rate:   {stats['elo_score_hit_rate']:.4f}")
+    lines.append(f"  Naive (1-0,1-1,2-0) rate:    {stats['naive_score_hit_rate']:.4f}")
+    elo_lift = stats['elo_score_hit_rate'] - stats['naive_score_hit_rate']
+    lines.append(f"  EloPoisson lift over naive:   {elo_lift:+.4f}")
     lines.append("")
 
     # Accuracy

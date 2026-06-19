@@ -248,7 +248,37 @@ World Cup Match Prediction Model 项目决策日志。
 - 未来改进方向：保持 1X2 概率的市场锚定，用非概率信号增强冷门识别
 
 - **CLI**: `python -m wcpm input.csv --calibrate`
-- **测试**: 148 tests pass
+- **测试**: 154 tests pass
+
+### D020: Production v0 — MarketEloScoreModel
+
+- **日期**: 2026-06-19
+- **决策**: 正式定义 Production v0 模型，结束实验发散阶段
+- **模型**: `MarketEloScoreModel` (CLI: `market-elo`, 设为默认)
+  - 1X2 概率 → market_implied (odds 去 overround)
+  - 比分 Top 3 → EloPoisson
+  - 冷门风险 → 基于 market probs 计算
+
+**比分基线验证**:
+
+| 方法 | Top-3 Hit Rate |
+|------|:---:|
+| Naive (1-0, 1-1, 2-0) | 29.17% |
+| EloPoisson | 35.42% |
+| **Lift** | **+6.25%** |
+
+- EloPoisson 比静态基线多命中 3 场，价值确认
+- 35.4% 虽不算高，但世界杯比分天然高方差，天花板有限
+
+**CLI 模型注册**:
+| 模型名 | 概率源 | 比分 | 用途 |
+|--------|--------|------|------|
+| `market-elo` (默认) | odds | EloPoisson | 生产预测 |
+| `elo-poisson` | Elo | EloPoisson | 对比基线 |
+| `odds` | odds | 无 | 对比基线 |
+
+- **CLI**: `python -m wcpm input.csv` 默认使用 market-elo
+- **测试**: 154 tests pass
 
 ---
 
@@ -350,15 +380,17 @@ World Cup Match Prediction Model 项目决策日志。
 5. ✅ 评估模块：Baseline 0 vs Baseline 1 对比（已完成）
 6. ✅ 2022 世界杯小组赛 48 场完整评估基线（已完成）
 7. ✅ Upset Error Audit — 冷门漏判根因定位（已完成）
-8. ✅ Hybrid Calibration Sweep — alpha 0.0–1.0 实验完成（148 tests pass）
+8. ✅ Hybrid Calibration Sweep — alpha 0.0–1.0 实验完成
    → 结论: 1X2 概率直接用 odds，Elo 价值在比分生成
-9. 🔜 扩展到 2018 世界杯小组赛 48 场（联合 96 场交叉验证）
-10. 🔜 基于 96 场的 Dixon-Coles 低比分修正
-11. 🔜 实现 WCPM-v1 MVP 版本（12 个核心变量）
+9. ✅ Production v0 — MarketEloScoreModel 上线（154 tests pass）
+   → 实验阶段结束，进入生产预测
+10. 🔜 扩展到 2018 世界杯小组赛 48 场（联合 96 场交叉验证）
+11. 🔜 Dixon-Coles 低比分修正（提升比分命中率）
+12. 🔜 人类可读 prediction report 格式
 7. 🔜 Dixon-Coles 低比分修正（降低平局概率偏差）
 8. 🔜 实现 WCPM-v1 MVP 版本（12 个核心变量）
 9. 🔜 执行消融实验和假设检验
 
 ---
 
-*最后更新: 2026-06-19 | 版本: 1.7*
+*最后更新: 2026-06-19 | 版本: 2.0*

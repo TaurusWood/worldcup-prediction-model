@@ -3,7 +3,7 @@
 Usage::
 
     # Predict
-    python -m wcpm input.csv -o predictions.csv                     # default: elo-poisson
+    python -m wcpm input.csv -o predictions.csv                     # default: market-elo
     python -m wcpm input.csv -o predictions.csv --model odds        # Baseline 0
     python -m wcpm input.csv -o predictions.csv --model elo-poisson # Baseline 1
 
@@ -21,8 +21,9 @@ import argparse
 import sys
 
 MODELS = {
-    "odds": "wcpm.models.baseline_odds.BaselineOdds",
+    "market-elo": "wcpm.models.market_elo_score.MarketEloScoreModel",
     "elo-poisson": "wcpm.models.elo_poisson.EloPoisson",
+    "odds": "wcpm.models.baseline_odds.BaselineOdds",
 }
 
 
@@ -44,8 +45,8 @@ def main() -> None:
     parser.add_argument(
         "-m", "--model",
         choices=list(MODELS),
-        default="elo-poisson",
-        help="Prediction model (default: elo-poisson; ignored with --evaluate)",
+        default="market-elo",
+        help="Prediction model (default: market-elo; ignored with --evaluate)",
     )
     parser.add_argument(
         "--evaluate",

@@ -72,11 +72,12 @@ pip install -e ".[test]"
 # 运行测试
 python -m pytest tests -v
 
-# 预测（默认 elo-poisson，输出比分 Top 3）
+# 预测（默认 market-elo：odds 概率 + Elo 比分 Top 3）
 python -m wcpm data/sample/sample_matches.csv -o predictions.csv
 
-# 预测（Baseline 0，仅有概率无比分）
-python -m wcpm data/sample/sample_matches.csv -o predictions.csv --model odds
+# 预测（其他模型）
+python -m wcpm data/sample/sample_matches.csv -o predictions.csv --model odds         # 仅有概率
+python -m wcpm data/sample/sample_matches.csv -o predictions.csv --model elo-poisson  # 纯 Elo
 
 # 模型评估对比（需含实际赛果的 CSV）
 python -m wcpm data/sample/sample_labeled.csv --evaluate
@@ -123,17 +124,24 @@ worldcup-prediction-model/
 │   │   └── io.py                       # CSV 读写
 │   ├── models/
 │   │   ├── baseline_odds.py            # Baseline 0: 赔率隐含概率
-│   │   └── elo_poisson.py             # Baseline 1: Elo + Poisson 比分分布
+│   │   ├── elo_poisson.py             # Baseline 1: Elo + Poisson 比分分布
+│   │   ├── hybrid.py                  # [实验] Hybrid odds/elo 混合
+│   │   └── market_elo_score.py        # Production v0: odds 概率 + Elo 比分
 │   └── evaluation/
 │       ├── metrics.py                  # Brier / Accuracy / Upset 指标
 │       ├── evaluate.py                # 模型评估 + 对比管线
-│       └── audit.py                   # 冷门误判逐场审计
+│       ├── audit.py                   # 冷门误判逐场审计
+│       └── calibration.py            # Alpha sweep 混合校准
 ├── tests/
 │   ├── conftest.py
 │   ├── test_schema.py
 │   ├── test_baseline_odds.py
 │   ├── test_elo_poisson.py
+│   ├── test_market_elo_score.py
 │   ├── test_evaluate.py
+│   ├── test_audit.py
+│   ├── test_calibration.py
+│   ├── test_hybrid.py
 │   ├── test_cli.py
 │   ├── test_data_leakage.py
 │   └── test_metrics.py
