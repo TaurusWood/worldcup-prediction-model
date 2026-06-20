@@ -18,6 +18,9 @@ Usage::
 
     # Calibrate (alpha sweep: find optimal odds/elo blend)
     python -m wcpm input.csv --calibrate
+
+    # Score portfolio (layered score combinations)
+    python -m wcpm input.csv --portfolio portfolio.md
 """
 
 import argparse
@@ -49,6 +52,19 @@ def main() -> None:
         "-r", "--report",
         default=None,
         help="Also write a human-readable Markdown report to this path",
+    )
+    parser.add_argument(
+        "--portfolio",
+        nargs="?",
+        const="-",
+        default=None,
+        help="Generate layered score-combination portfolio. Pass a path, or '-' / no value for stdout.",
+    )
+    parser.add_argument(
+        "--portfolio-max",
+        type=int,
+        default=16,
+        help="Maximum optimized score combinations to show in --portfolio output (default: 16).",
     )
     parser.add_argument(
         "-m", "--model",
@@ -83,6 +99,8 @@ def main() -> None:
              "TeamA odds_a/odds_d/odds_b TeamB. Elo auto-matched from lookup table.",
     )
     args = parser.parse_args()
+    if args.portfolio_max <= 0:
+        parser.error("--portfolio-max must be positive")
 
     # Lazy imports — keep CLI startup fast.
 
@@ -124,6 +142,16 @@ def _cmd_predict(records, args) -> None:
         with open(args.report, "w", encoding="utf-8") as fh:
             fh.write(md)
         print(f"Wrote Markdown report to {args.report}")
+
+    if args.portfolio:
+        from wcpm.portfolio import format_portfolio
+        text = format_portfolio(predictions, max_optimized=args.portfolio_max)
+        if args.portfolio == "-":
+            print(text)
+        else:
+            with open(args.portfolio, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            print(f"Wrote score portfolio to {args.portfolio}")
 
 
 def _cmd_evaluate(records) -> None:

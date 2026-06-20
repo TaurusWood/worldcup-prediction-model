@@ -81,12 +81,19 @@ python -m wcpm data/sample/sample_matches.csv -o predictions.csv
 # 预测 + 人类可读报告
 python -m wcpm data/live/worldcup_2026_matches.csv -o outputs/predictions_2026.csv --report outputs/report_2026.md
 
+# 预测 + 分层比分组合优化方案（按组合概率排序，默认输出 Top 16）
+python -m wcpm data/live/2026-06-20.txt --text -o outputs/predictions.csv --portfolio outputs/portfolio.md
+
+# 控制优化组合数量
+python -m wcpm data/live/2026-06-20.txt --text --portfolio --portfolio-max 8
+
 # 预测（其他模型）
 python -m wcpm data/sample/sample_matches.csv -o predictions.csv --model odds         # 仅有概率
 python -m wcpm data/sample/sample_matches.csv -o predictions.csv --model elo-poisson  # 纯 Elo
 
 # 模型评估对比（需含实际赛果的 CSV）
 python -m wcpm data/sample/sample_labeled.csv --evaluate
+python -m wcpm data/live/worldcup_2026_results.csv --evaluate
 
 # 冷门误判审计（逐场对比 + 聚合统计）
 python -m wcpm data/sample/worldcup_2022_group.csv --audit -o audit.csv
@@ -119,7 +126,8 @@ worldcup-prediction-model/
 ├── data/
 │   ├── live/
 │   │   ├── README.md                     # 赛前更新流程
-│   │   └── worldcup_2026_matches.csv     # 2026 待预测比赛
+│   │   ├── worldcup_2026_matches.csv     # 2026 待预测比赛
+│   │   └── worldcup_2026_results.csv     # 2026 已完赛评估集
 │   ├── sample/
 │   │   ├── sample_matches.csv
 │   │   ├── sample_labeled.csv
@@ -130,6 +138,7 @@ worldcup-prediction-model/
 │   ├── __init__.py
 │   ├── __main__.py                     # CLI 入口
 │   ├── report.py                       # Markdown 预测报告生成
+│   ├── portfolio.py                    # 分层比分组合优化器
 │   ├── data/
 │   │   ├── schema.py                   # MatchRecord + 字段校验
 │   │   └── io.py                       # CSV 读写

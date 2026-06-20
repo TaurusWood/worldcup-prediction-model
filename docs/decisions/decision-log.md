@@ -303,6 +303,52 @@ World Cup Match Prediction Model 项目决策日志。
 - **CLI**: `python -m wcpm matches.txt --text --report report.md`
 - **outputs/README.md**: 重写为面向非技术用户的使用说明
 
+### D023: Score Portfolio 与 2026 赛后评估集
+
+- **日期**: 2026-06-20
+- **决策**: 增加比分组合选择层，不改变 Production v0 模型本身
+- **原因**:
+  - 单场 Top 3 命中仍会在多场串关中产生组合爆炸
+  - `upset_risk` 是胜平负层面的风险，需要显式转成 draw cover / underdog protection
+  - 选择层比继续增加比分数量更符合低成本娱乐向使用
+- **新增**:
+  - `src/wcpm/portfolio.py`: 主推 / 防守 / 爆冷保护三层比分选择
+  - CLI `--portfolio`: 输出 Conservative / Balanced / Upset-Protected 组合方案
+  - `data/live/worldcup_2026_results.csv`: 只记录已核实完赛结果，用于本届持续评估
+- **边界**: Portfolio 是组合压缩工具，不是新概率模型；赛后评估样本不足时只作为 smoke check
+
+---
+
+### D024: Score Portfolio Optimizer v1
+
+- **日期**: 2026-06-20
+- **决策**: 将 portfolio 从固定分层枚举升级为低成本组合优化器
+- **原因**:
+  - 多场比赛串关时，逐场 3 个比分会快速膨胀成大量组合
+  - 用户真正需要的是有限组合内的优先级，而不是完整枚举
+  - `upset_risk` 必须在组合层显式体现，否则比分输出会和风险提示脱节
+- **实现**:
+  - 组合概率 = 各场 EloPoisson 比分概率的乘积，仅用于相对排序
+  - CLI 新增 `--portfolio-max` 控制 Optimized Portfolio 输出数量
+  - 高风险比赛会强制保留至少一个 cover / upset 组合路径
+- **边界**: 不引入投注金额、Kelly、赔率回报或 EV 最大化；v1 只解决组合压缩与风险覆盖
+
+---
+
+### D025: 2026 Live Results 回填口径
+
+- **日期**: 2026-06-20
+- **决策**: 本届赛后评估集优先使用最终赔率作为评估赔率
+- **原因**:
+  - closing odds 通常比初始赔率更接近赛前市场共识
+  - 当前 Production v0 的 1X2 概率源就是 market implied probability
+  - 比分评估依赖 Elo；缺 Elo 的球队不猜测、不写入主评估集
+- **执行**:
+  - 用户提供 20 场赛果后，已回填其中 Elo 完整的 13 场
+  - 加上原有 2 场，`data/live/worldcup_2026_results.csv` 当前可评估样本为 15 场
+  - 暂缺 Elo 的球队: Uzbekistan, Panama, IvoryCoast, Bosnia, CzechRepublic
+- **边界**: 当前回填按用户提供数据处理；若作为正式公开结论，需要逐场来源核实
+
 ---
 
 ## Rejected（已否决）
@@ -408,13 +454,15 @@ World Cup Match Prediction Model 项目决策日志。
 9. ✅ Production v0 — MarketEloScoreModel 上线
 10. ✅ 2026 Live Prediction Kit — CSV 模板 + Markdown 报告 + 工作流文档
 11. ✅ 简易文本输入 — OCR 友好，Elo 自动匹配，非技术用户可用
-12. 🔜 填入 2026 真实赛程 + 更新 odds/Elo → 实时预测
-12. 🔜 扩展到 2018 世界杯小组赛 48 场（联合 96 场交叉验证）
-13. 🔜 赛后评估自动化（赛果回填 → --evaluate）
-7. 🔜 Dixon-Coles 低比分修正（降低平局概率偏差）
-8. 🔜 实现 WCPM-v1 MVP 版本（12 个核心变量）
-9. 🔜 执行消融实验和假设检验
+12. ✅ Score Portfolio — 分层比分组合方案（主推 / 防守 / 爆冷保护）
+13. ✅ 2026 已完赛结果集 — 赛果回填 → `--evaluate`
+14. ✅ Score Portfolio Optimizer v1 — 组合概率排序 + 数量上限 + 高风险保护
+15. ✅ 2026 Live Results 首批扩容 — 当前 15 场可评估样本
+16. 🔜 补齐缺失 Elo 后回填剩余 7 场
+17. 🔜 持续回填本届已完赛比赛，累计样本后复盘 portfolio 命中率
+18. 🔜 扩展到 2018 世界杯小组赛 48 场（联合 96 场交叉验证）
+19. 🔜 如样本证明需要，再考虑 Dixon-Coles 或小组激励变量
 
 ---
 
-*最后更新: 2026-06-19 | 版本: 2.2*
+*最后更新: 2026-06-20 | 版本: 2.4*

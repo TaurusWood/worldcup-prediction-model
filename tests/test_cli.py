@@ -172,3 +172,64 @@ def test_cli_calibrate_without_labels_fails():
         capture_output=True, text=True,
     )
     assert result.returncode != 0
+
+
+# ------------------------------------------------------------------
+# --portfolio mode
+# ------------------------------------------------------------------
+
+def test_cli_portfolio_writes_file():
+    """--portfolio must write layered score combinations."""
+    with tempfile.NamedTemporaryFile(suffix=".md", delete=False) as f:
+        portfolio_path = f.name
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "wcpm",
+            str(SAMPLE_CSV),
+            "--portfolio",
+            portfolio_path,
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, f"CLI --portfolio failed: {result.stderr}"
+    text = Path(portfolio_path).read_text(encoding="utf-8")
+    assert "Score Portfolio" in text
+    assert "Conservative" in text
+    assert "Balanced" in text
+    assert "Upset-Protected" in text
+
+
+def test_cli_portfolio_stdout():
+    """--portfolio without a path prints to stdout."""
+    result = subprocess.run(
+        [sys.executable, "-m", "wcpm", str(SAMPLE_CSV), "--portfolio"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, f"CLI --portfolio stdout failed: {result.stderr}"
+    assert "Score Portfolio" in result.stdout
+
+
+def test_cli_portfolio_max_controls_optimized_output():
+    """--portfolio-max controls optimized combination count."""
+    result = subprocess.run(
+        [sys.executable, "-m", "wcpm", str(SAMPLE_CSV), "--portfolio", "--portfolio-max", "3"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, f"CLI --portfolio-max failed: {result.stderr}"
+    assert "Top 3 combinations" in result.stdout
+
+
+def test_cli_portfolio_max_rejects_non_positive_value():
+    """--portfolio-max must be positive."""
+    result = subprocess.run(
+        [sys.executable, "-m", "wcpm", str(SAMPLE_CSV), "--portfolio", "--portfolio-max", "0"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+    assert "--portfolio-max must be positive" in result.stderr

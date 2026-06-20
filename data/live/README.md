@@ -7,7 +7,9 @@
 ```
 data/live/
 ├── README.md                          # 本文件
-└── worldcup_2026_matches.csv          # 待预测比赛（不含赛果）
+├── worldcup_2026_matches.csv          # 待预测比赛（不含赛果）
+├── worldcup_2026_results.csv          # 已完赛比赛（含赛果，用于评估）
+└── 2026-06-20.txt                     # OCR/手工文本输入示例
 ```
 
 ## CSV 字段
@@ -33,8 +35,23 @@ python -m wcpm data/live/worldcup_2026_matches.csv \
   -o outputs/predictions_2026.csv \
   --report outputs/report_2026.md
 
-# 3. 查看报告
+# 3. 生成比分组合优化方案（可选）
+python -m wcpm data/live/worldcup_2026_matches.csv \
+  -o outputs/predictions_2026.csv \
+  --portfolio outputs/portfolio_2026.md \
+  --portfolio-max 16
+
+# 4. 查看报告
 cat outputs/report_2026.md
+```
+
+## 赛后评估流程
+
+已完赛比赛追加到 `worldcup_2026_results.csv`，只录入已核实结果。
+
+```bash
+python -m wcpm data/live/worldcup_2026_results.csv --evaluate
+python -m wcpm data/live/worldcup_2026_results.csv --audit -o outputs/audit_2026.csv
 ```
 
 ## 注意事项
@@ -43,3 +60,4 @@ cat outputs/report_2026.md
 - 建议赛前 6h 更新 odds（closing odds 最稳定）
 - Elo 评分每天更新，赛前取最新值
 - `team_a` 排在前面不影响预测结果（模型对称）
+- 赛果回填只使用已完赛且已核实的比分；不要把未开赛或直播中比分写入 results 文件
